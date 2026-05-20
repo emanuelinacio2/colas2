@@ -188,6 +188,11 @@ const DOM = {
   btnDownload: document.getElementById('btn-download'),
   btnDelete: document.getElementById('btn-delete'),
 
+  workspace: document.querySelector('.workspace'),
+  welcomeScreen: document.getElementById('welcome-screen'),
+  welcomeBtnNewNote: document.getElementById('welcome-btn-new-note'),
+  welcomeBtnOpenRecent: document.getElementById('welcome-btn-open-recent'),
+
   editorCanvas: document.getElementById('editor-canvas'),
   editorTextarea: document.getElementById('editor'),
   previewContainer: document.getElementById('preview'),
@@ -414,10 +419,25 @@ function selectNote(noteId) {
     
     updateStats();
     updatePreview();
+
+    // Ocultar tela de boas-vindas e mostrar o editor
+    if (DOM.workspace) {
+      DOM.workspace.classList.remove('welcome-active');
+    }
   } else {
-    // Limpa campos se nenhuma nota for encontrada
+    // Limpa campos se nenhuma nota for encontrada/selecionada
     DOM.noteTitleInput.value = '';
     DOM.editorTextarea.value = '';
+
+    // Remove a seleção de todos os cards
+    document.querySelectorAll('.note-card').forEach(card => {
+      card.classList.remove('active');
+    });
+
+    // Exibir tela de boas-vindas
+    if (DOM.workspace) {
+      DOM.workspace.classList.add('welcome-active');
+    }
   }
 }
 
@@ -671,11 +691,7 @@ function setupEventListeners() {
         if (state.currentNoteId) {
           selectNote(state.currentNoteId);
         } else {
-          // Limpa a tela caso não tenha sobrado notas
-          DOM.noteTitleInput.value = 'Sem Notas';
-          DOM.editorTextarea.value = '';
-          updateStats();
-          updatePreview();
+          selectNote(null);
         }
         showToast('Nota removida com sucesso!', 'info');
       }
@@ -735,6 +751,18 @@ function setupEventListeners() {
   DOM.btnSidebarTrigger.addEventListener('click', openMobileSidebar);
   DOM.btnSidebarCloseMobile.addEventListener('click', closeMobileSidebar);
   mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+  // Welcome Screen Handlers
+  if (DOM.welcomeBtnNewNote) {
+    DOM.welcomeBtnNewNote.addEventListener('click', () => {
+      DOM.btnNewNote.click();
+    });
+  }
+  if (DOM.welcomeBtnOpenRecent) {
+    DOM.welcomeBtnOpenRecent.addEventListener('click', () => {
+      openMobileSidebar();
+    });
+  }
 }
 
 // --- BOOTSTRAP DA APLICAÇÃO ---
@@ -753,11 +781,10 @@ window.addEventListener('DOMContentLoaded', () => {
   renderCategories();
   renderNotesList();
 
-  if (state.notes.length > 0) {
-    // Abre a última nota alterada ou a padrão
-    if (!state.currentNoteId) {
-      state.currentNoteId = state.notes[0].id;
-    }
+  // Abre a nota compartilhada se existir, caso contrário exibe tela de boas-vindas
+  if (!state.currentNoteId) {
+    selectNote(null);
+  } else {
     selectNote(state.currentNoteId);
   }
 

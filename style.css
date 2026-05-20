@@ -989,3 +989,160 @@ button {
 .hidden {
   display: none !important;
 }
+
+/* ----------------------------------------------------
+   WELCOME SCREEN STYLING & TRANSITIONS
+---------------------------------------------------- */
+.welcome-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 40px 24px;
+  background-color: var(--bg-primary);
+  text-align: center;
+  overflow-y: auto;
+}
+
+.welcome-content {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  animation: welcomeFadeIn var(--transition-slow) ease-out;
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.welcome-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.welcome-icon {
+  stroke: var(--accent-primary);
+  width: 40px;
+  height: 40px;
+}
+
+.welcome-content h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome-content p {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.welcome-actions-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.welcome-card-btn {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  transition: all var(--transition-normal);
+  width: 100%;
+}
+
+.welcome-card-btn:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-tertiary);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.card-icon {
+  stroke: var(--accent-primary);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.card-text h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.card-text p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.welcome-footer-tips {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.welcome-footer-tips i {
+  width: 14px;
+  height: 14px;
+  stroke: var(--accent-primary);
+}
+
+.welcome-footer-tips strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Visibility toggling when welcome is active */
+.workspace.welcome-active .workspace-header,
+.workspace.welcome-active .editor-toolbar-container,
+.workspace.welcome-active .editor-canvas {
+  display: none !important;
+}
+
+.workspace:not(.welcome-active) .welcome-screen {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .welcome-actions-cards {
+    grid-template-columns: 1fr;
+  }
+  .welcome-content h1 {
+    font-size: 2rem;
+  }
+}

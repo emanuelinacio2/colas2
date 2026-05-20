@@ -94,6 +94,37 @@
 
     <!-- Main Workspace -->
     <main class="workspace">
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="welcome-screen">
+        <div class="welcome-content">
+          <div class="welcome-logo">
+            <i data-lucide="file-text" class="welcome-icon"></i>
+          </div>
+          <h1>Bem-vindo ao ShareText</h1>
+          <p>O seu editor Markdown e armazenador de textos premium. Crie notas rápidas, organize suas ideias por categorias e compartilhe links instantâneos.</p>
+          <div class="welcome-actions-cards">
+            <button id="welcome-btn-new-note" class="welcome-card-btn">
+              <i data-lucide="plus-circle" class="card-icon"></i>
+              <div class="card-text">
+                <h3>Criar Nova Nota</h3>
+                <p>Comece a escrever do zero com formatação rica</p>
+              </div>
+            </button>
+            <button id="welcome-btn-open-recent" class="welcome-card-btn">
+              <i data-lucide="folder-heart" class="card-icon"></i>
+              <div class="card-text">
+                <h3>Ver Notas Recentes</h3>
+                <p>Acesse rapidamente seus textos salvos localmente</p>
+              </div>
+            </button>
+          </div>
+          <div class="welcome-footer-tips">
+            <i data-lucide="sparkles"></i>
+            <span>Dica: Use formatação Markdown como <strong># Título</strong> ou <strong>**negrito**</strong> no editor.</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Top Action Bar -->
       <header class="workspace-header">
         <div class="note-meta-inputs">
