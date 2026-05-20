@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShareText — Armazenador de Textos Premium</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Um armazenador de textos e editor Markdown premium com visualização em tempo real, estatísticas, salvamento automático e links de compartilhamento instantâneo.">
+  <meta name="keywords" content="markdown, pastebin, editor, notepad, share, text, developer tools">
+  <meta name="author" content="Antigravity Agent">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Marked.js for Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- DOMPurify for sanitizing HTML output -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i data-lucide="file-text" class="logo-icon"></i>
+          <span>ShareText</span>
+        </div>
+        <button id="toggle-sidebar-mobile" class="btn-icon mobile-only" aria-label="Fechar menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-new-note" class="btn btn-primary btn-block">
+          <i data-lucide="plus"></i>
+          <span>Nova Nota</span>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="search-input" placeholder="Pesquisar notas..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="sidebar-categories">
+        <div class="section-title">Categorias</div>
+        <div class="category-list" id="category-filter-list">
+          <button class="category-btn active" data-category="all">
+            <span class="category-dot" style="background-color: var(--accent-primary);"></span>
+            <span class="category-name">Todas</span>
+            <span class="category-count" id="count-all">0</span>
+          </button>
+          <!-- Categories will be dynamically rendered here -->
+        </div>
+      </div>
+
+      <div class="sidebar-notes">
+        <div class="section-title">Notas Recentes</div>
+        <div class="notes-list" id="notes-list">
+          <!-- Notes will be dynamically rendered here -->
+          <div class="empty-state">
+            <i data-lucide="folder-open"></i>
+            <p>Nenhuma nota encontrada</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-theme-toggle" class="btn-theme-toggle">
+          <i data-lucide="moon" class="theme-icon-dark"></i>
+          <i data-lucide="sun" class="theme-icon-light hidden"></i>
+          <span>Tema Escuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sidebar Trigger for Mobile -->
+    <button id="btn-sidebar-trigger" class="btn-sidebar-trigger mobile-only" aria-label="Abrir menu">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Top Action Bar -->
+      <header class="workspace-header">
+        <div class="note-meta-inputs">
+          <input type="text" id="note-title-input" class="note-title-input" placeholder="Título da Nota..." value="Sem título">
+          <div class="tag-selector-wrapper">
+            <i data-lucide="tag" class="tag-icon"></i>
+            <select id="note-category-select" class="note-category-select">
+              <option value="Pessoal">Pessoal</option>
+              <option value="Trabalho">Trabalho</option>
+              <option value="Estudo">Estudo</option>
+              <option value="Ideias">Ideias</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="workspace-actions">
+          <button id="btn-save" class="btn btn-secondary" title="Salvar Nota">
+            <i data-lucide="save"></i>
+            <span class="desktop-only">Salvar</span>
+          </button>
+          <button id="btn-share" class="btn btn-secondary" title="Compartilhar Link">
+            <i data-lucide="share-2"></i>
+            <span class="desktop-only">Compartilhar</span>
+          </button>
+          <button id="btn-download" class="btn btn-secondary" title="Baixar Arquivo">
+            <i data-lucide="download"></i>
+            <span class="desktop-only">Exportar</span>
+          </button>
+          <button id="btn-delete" class="btn btn-danger" title="Excluir Nota">
+            <i data-lucide="trash-2"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Editor Toolbar & Status -->
+      <section class="editor-toolbar-container">
+        <div class="markdown-toolbar">
+          <button class="tool-btn" data-markdown="bold" title="Negrito">
+            <i data-lucide="bold"></i>
+          </button>
+          <button class="tool-btn" data-markdown="italic" title="Itálico">
+            <i data-lucide="italic"></i>
+          </button>
+          <button class="tool-btn" data-markdown="heading" title="Título">
+            <i data-lucide="heading-1"></i>
+          </button>
+          <div class="divider"></div>
+          <button class="tool-btn" data-markdown="link" title="Inserir Link">
+            <i data-lucide="link"></i>
+          </button>
+          <button class="tool-btn" data-markdown="code" title="Bloco de Código">
+            <i data-lucide="code"></i>
+          </button>
+          <button class="tool-btn" data-markdown="quote" title="Citação">
+            <i data-lucide="quote"></i>
+          </button>
+          <button class="tool-btn" data-markdown="list" title="Lista">
+            <i data-lucide="list"></i>
+          </button>
+        </div>
+
+        <div class="workspace-view-modes">
+          <button class="mode-btn active" data-mode="edit">Editor</button>
+          <button class="mode-btn" data-mode="split">Dividido</button>
+          <button class="mode-btn" data-mode="preview">Visualização</button>
+        </div>
+
+        <div class="text-stats">
+          <span class="stat-badge">
+            <i data-lucide="type"></i>
+            <span id="stat-words">0</span> palavras
+          </span>
+          <span class="stat-badge">
+            <i data-lucide="hash"></i>
+            <span id="stat-chars">0</span> caracteres
+          </span>
+          <span class="stat-badge">
+            <i data-lucide="clock"></i>
+            <span id="stat-readtime">1</span> min de leitura
+          </span>
+        </div>
+      </section>
+
+      <!-- Editor Canvas -->
+      <div class="editor-canvas" id="editor-canvas" data-layout="edit">
+        <!-- Editor Input Panel -->
+        <div class="panel-editor" id="panel-editor">
+          <textarea id="editor" class="editor-textarea" placeholder="Comece a escrever seu texto aqui (suporta Markdown)..."></textarea>
+        </div>
+
+        <!-- Preview Output Panel -->
+        <div class="panel-preview" id="panel-preview">
+          <div id="preview" class="markdown-preview-content"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
